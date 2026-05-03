@@ -27,13 +27,14 @@ export interface ChatMessage {
 
 // ChatActionType: メッセージまたはDecision候補に対して行える操作
 export type ChatActionType =
-  | 'convert_to_decision' // AI Signalを正式Decision候補に変換
-  | 'approve'             // 承認
-  | 'reject'              // 却下
-  | 'request_revision'    // 修正依頼
-  | 'execute'             // 外部API実行指示
-  | 'send_to_studio'      // Decision Trace Studioへ送信
-  | 'escalate';           // エスカレーション
+  | 'convert_to_decision'    // AI Signalを正式Decision候補に変換
+  | 'approve'                // 承認
+  | 'reject'                 // 却下
+  | 'request_revision'       // 修正依頼
+  | 'execute'                // 外部API実行指示
+  | 'send_to_studio'         // Decision Trace Studioへ送信
+  | 'escalate'               // エスカレーション
+  | 'send_signal_to_runtime'; // Runtime CoreへSignal送信 (Decision作成はRuntime側で行う)
 
 export interface ChatAction {
   type: ChatActionType;
@@ -57,7 +58,7 @@ export const CHAT_MODE_CONFIGS: Record<ChatMode, ChatPanelConfig> = {
     mode: 'signal',
     label: 'Signal Chat',
     icon: '🤖',
-    actionSlots: ['convert_to_decision', 'send_to_studio'],
+    actionSlots: ['convert_to_decision', 'send_to_studio', 'send_signal_to_runtime'],
   },
   human_gate: {
     mode: 'human_gate',
@@ -84,6 +85,18 @@ export const CHAT_MODE_CONFIGS: Record<ChatMode, ChatPanelConfig> = {
     actionSlots: ['approve', 'reject', 'request_revision', 'convert_to_decision'],
   },
 };
+
+// RuntimeResponse: Decision Runtime Core から返される evaluate 結果
+// Interaction Core はこれを解釈せず、trace_id の参照のみ行う
+export interface RuntimeResponse {
+  flow_id: string;
+  signal_received: boolean;
+  trace_id?: string | null;
+  decision_id?: string | null;
+  status?: string | null;
+  action?: Record<string, unknown> | null;
+  error?: string | null;
+}
 
 // WebSocket イベント型 (既存 + 新規追加)
 export type WsEventType =

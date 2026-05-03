@@ -17,6 +17,7 @@ from app.routes.human_actions import router as human_actions_router
 from app.routes.executions import router as executions_router
 from app.routes.evidence import router as evidence_router
 from app.routes.signals import router as signals_router
+from app.routes.runtime_gateway import router as runtime_gateway_router
 from app.services.redis_client import close as redis_close
 from app.services.redis_subscriber import redis_subscriber_loop
 
@@ -55,6 +56,7 @@ app.include_router(human_actions_router)
 app.include_router(executions_router)
 app.include_router(evidence_router)
 app.include_router(signals_router)
+app.include_router(runtime_gateway_router)
 
 
 @app.get("/health")

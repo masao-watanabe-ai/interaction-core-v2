@@ -244,6 +244,110 @@ These scores measure **observable contribution quality**, not seniority or autho
 
 ---
 
+## Decision Runtime Core Integration
+
+Interaction Core does not make decisions.
+
+It converts messages, evidence, and analysis results into structured Signals and sends them to Decision Runtime Core.
+
+**Interaction Core:**
+- captures input
+- structures signals
+- preserves human context
+
+**Decision Runtime Core:**
+- evaluates decisions
+- applies boundaries
+- invokes human gates
+- commits decision traces
+
+**Flow:**
+
+```
+Interaction Core
+  → Structured Signal
+  → Decision Runtime Core
+  → Boundary
+  → Human Gate
+  → Ledger
+  → View / Studio
+```
+
+Signal ownership remains in Interaction Core.  
+Decision ownership remains in Runtime.
+
+**Signal types:**
+
+| Signal | Source | Endpoint |
+|---|---|---|
+| `message_signal` | Message | `POST /runtime/evaluate-message` |
+| `evidence_signal` | Evidence | `POST /runtime/evaluate-evidence` |
+| `interaction_analysis` | Channel Analysis | `POST /runtime/evaluate-analysis` |
+
+**Signal format:**
+
+```json
+{
+  "type": "interaction_analysis",
+  "confidence": 0.87,
+  "payload": {
+    "channel_id": "1",
+    "message_id": "42",
+    "evidence_id": null,
+    "summary": "...",
+    "keywords": ["..."],
+    "insights": ["..."],
+    "suggested_actions": ["..."]
+  },
+  "source": "interaction-core",
+  "idempotency_key": "interaction:{channel_id}:{id}:v1"
+}
+```
+
+**Environment variable:**
+
+```
+RUNTIME_CORE_URL=http://localhost:9000
+```
+
+---
+
+## View Integration
+
+After sending a Signal to Runtime, Interaction Core can open the resulting Decision Trace in View Core.
+
+**Interaction Core does not interpret the decision. It only forwards users to the trace.**
+
+**Flow:**
+
+```
+User clicks "Send Signal to Runtime"
+  → POST /runtime/evaluate-message  (or /evaluate-evidence)
+  → Runtime Core evaluates → returns { trace_id, decision_id, status, action }
+  → Modal: "Decision evaluated. View trace?"
+  → [Open in Studio] → window.open(VIEW_CORE_URL?trace_id=...)
+```
+
+**trace_id flow:**
+
+```
+runtime_client.evaluate_signal()
+  → RuntimeEvaluateResponse.trace_id
+  → runtime_gateway (pass-through, no interpretation)
+  → frontend: RuntimeResponse.trace_id
+  → modal → View Core URL
+```
+
+**Environment variable:**
+
+```
+NEXT_PUBLIC_VIEW_CORE_URL=http://localhost:5173
+```
+
+**Constraint:** Interaction Core never reads `action.type` or applies any branching logic on the Runtime response. The `trace_id` is treated as an opaque reference.
+
+---
+
 ## Future Integration
 
 | System | Connection point |

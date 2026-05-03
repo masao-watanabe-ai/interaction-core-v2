@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # 開発用フラグ: false にすると /auth/dev-login が 403 を返す
     dev_login_enabled: bool = True
 
+    # Decision Runtime Core — Signal 送信先 URL
+    runtime_core_url: str = "http://localhost:9000"
+
     model_config = {"env_file": ".env"}
 
 

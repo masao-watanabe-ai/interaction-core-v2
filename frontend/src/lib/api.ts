@@ -1,5 +1,6 @@
 import type { Channel, Message, User, AnalysisSummary, AnalysisQueued, UserRankingEntry } from '@/types';
 import type { EvidenceItem } from '@/types/evidence';
+import type { RuntimeResponse } from '@/types/chat-core';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
 
@@ -102,6 +103,24 @@ export async function getRanking(workspaceId = 1): Promise<UserRankingEntry[]> {
 
 export async function getEvidence(channelId: number): Promise<EvidenceItem[]> {
   return request<EvidenceItem[]>(`/evidence?channel_id=${channelId}`);
+}
+
+// ── Runtime Gateway ───────────────────────────────────────────────────
+
+export async function evaluateMessage(messageId: number, flowId?: string): Promise<RuntimeResponse> {
+  return request<RuntimeResponse>('/runtime/evaluate-message', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message_id: messageId, ...(flowId ? { flow_id: flowId } : {}) }),
+  });
+}
+
+export async function evaluateEvidence(evidenceId: number, flowId?: string): Promise<RuntimeResponse> {
+  return request<RuntimeResponse>('/runtime/evaluate-evidence', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ evidence_id: evidenceId, ...(flowId ? { flow_id: flowId } : {}) }),
+  });
 }
 
 export async function uploadEvidence(channelId: number, file: File): Promise<unknown> {
